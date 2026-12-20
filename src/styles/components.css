@@ -575,10 +575,6 @@
   animation: toast-in 0.32s var(--ease-out) both;
 }
 
-.toast.is-leaving {
-  animation: toast-out 0.22s ease both;
-}
-
 .toast-icon {
   display: inline-flex;
   flex: 0 0 auto;
@@ -733,6 +729,12 @@
   opacity: 0.55;
 }
 
+.layer-row.has-error .sound-icon {
+  color: var(--danger);
+  background: var(--danger-soft);
+  border-color: color-mix(in srgb, var(--danger) 22%, transparent);
+}
+
 .layer-info {
   display: flex;
   align-items: center;
@@ -801,6 +803,9 @@
 }
 
 .layer-note {
+  display: flex;
+  align-items: center;
+  gap: 5px;
   margin-top: 2px;
   font-size: 12.5px;
   color: var(--text-3);
@@ -926,6 +931,11 @@
   border-color: color-mix(in srgb, var(--accent) 42%, var(--border));
   background: color-mix(in srgb, var(--accent) 5%, var(--surface));
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 18%, transparent), var(--shadow-md);
+}
+
+.sound-card.is-muted .sound-card-title,
+.sound-card.is-muted .sound-card-slider {
+  opacity: 0.55;
 }
 
 .sound-card-head {
@@ -1230,7 +1240,8 @@
   transform: scale(0.92);
 }
 
-.favorite-btn.is-fav {
+.favorite-btn.is-fav,
+.favorite-btn.is-active {
   color: #ff8296;
   background: rgba(20, 8, 12, 0.62);
   border-color: rgba(255, 130, 150, 0.35);
@@ -1531,10 +1542,6 @@
   background: #07070b;
   overflow: hidden;
   animation: immersive-in 0.42s var(--ease-out) both;
-}
-
-.immersive.is-leaving {
-  animation: immersive-out 0.24s ease both;
 }
 
 .immersive-backdrop {
@@ -1927,13 +1934,6 @@
   background: #101014;
 }
 
-.immersive-sleep-main {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  white-space: nowrap;
-}
-
 .immersive-foot {
   display: flex;
   align-items: center;
@@ -1960,13 +1960,6 @@
   to {
     opacity: 1;
     transform: scale(1);
-  }
-}
-
-@keyframes immersive-out {
-  to {
-    opacity: 0;
-    transform: scale(1.01);
   }
 }
 
@@ -2007,13 +2000,6 @@
   to {
     opacity: 1;
     transform: translateY(0) scale(1);
-  }
-}
-
-@keyframes toast-out {
-  to {
-    opacity: 0;
-    transform: translateY(8px) scale(0.97);
   }
 }
 

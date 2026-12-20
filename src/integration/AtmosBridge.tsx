@@ -8,6 +8,7 @@ import {
   ATMOS_STATE_EVENT,
   buildStateSnapshot,
   isAtmosCommand,
+  sanitizeSharedMix,
   toSharedMix,
   type AtmosMixesPayload,
   type AtmosStateSnapshot,
@@ -49,6 +50,15 @@ export function AtmosBridge() {
             mixes: latest.savedMixes.map(toSharedMix),
           };
           window.dispatchEvent(new CustomEvent<AtmosMixesPayload>(ATMOS_MIXES_EVENT, { detail: payload }));
+          break;
+        }
+        case 'import-mix': {
+          const input = sanitizeSharedMix(command.mix);
+          if (!input) return;
+          const mix = latest.importSavedMix(input);
+          if (mix) {
+            latest.pushToast(`“${mix.name}” added to My mixes.`, { tone: 'success' });
+          }
           break;
         }
         case 'pause':
@@ -101,6 +111,14 @@ export function AtmosBridge() {
     });
     window.dispatchEvent(new CustomEvent<AtmosStateSnapshot>(ATMOS_STATE_EVENT, { detail: snapshot }));
   }, [app.current, app.isPlaying, app.hasPlayed, app.sleepTimer]);
+
+  useEffect(() => {
+    const payload: AtmosMixesPayload = {
+      bridge: ATMOS_BRIDGE_VERSION,
+      mixes: app.savedMixes.map(toSharedMix),
+    };
+    window.dispatchEvent(new CustomEvent<AtmosMixesPayload>(ATMOS_MIXES_EVENT, { detail: payload }));
+  }, [app.savedMixes]);
 
   return null;
 }

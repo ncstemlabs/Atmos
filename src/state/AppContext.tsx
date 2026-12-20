@@ -61,6 +61,13 @@ interface SaveMixInput {
   asNew?: boolean;
 }
 
+interface ImportMixInput {
+  name: string;
+  description: string;
+  accent: [string, string];
+  layers: MixLayer[];
+}
+
 export interface AppContextValue {
   route: RouteName;
   navigate: (route: RouteName) => void;
@@ -81,6 +88,7 @@ export interface AppContextValue {
   toggleFavorite: (id: string) => void;
   savedMixes: SavedMix[];
   saveCurrentMix: (input: SaveMixInput) => SavedMix | null;
+  importSavedMix: (input: ImportMixInput) => SavedMix | null;
   deleteSavedMix: (id: string) => void;
 
   current: CurrentSession;
@@ -92,7 +100,7 @@ export interface AppContextValue {
   pause: () => void;
   playPresetToggle: (preset: Preset) => Promise<void>;
   playSavedToggle: (mix: SavedMix) => Promise<void>;
-  openSavedMix: (mix: SavedMix) => Promise<void>;
+  openSavedMix: (mix: SavedMix) => void;
   loadPresetIntoMixer: (preset: Preset) => void;
   copyMixToMixer: (mix: SavedMix) => void;
   nextSoundscape: (direction: 1 | -1) => Promise<void>;
@@ -418,17 +426,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
     [beginPlayback, current.id, current.kind, togglePlay],
   );
 
-  const openSavedMix = useCallback(
-    async (mix: SavedMix) => {
-      setCurrent(sessionFromSavedMix(mix));
-      if (isPlayingRef.current) {
-        setHasPlayed(true);
-        return;
-      }
-      if (mix.layers.length > 0) await beginPlayback(mix.layers);
-    },
-    [beginPlayback],
-  );
+  const openSavedMix = useCallback((mix: SavedMix) => {
+    // Opening a saved mix loads it into the console without starting audio on
+    // its own. If something is already playing, the live layers cross-fade.
+    setCurrent(sessionFromSavedMix(mix));
+    setHasPlayed(isPlayingRef.current);
+  }, []);
 
   const loadPresetIntoMixer = useCallback(
     (preset: Preset) => {
@@ -624,6 +627,35 @@ export function AppProvider({ children }: { children: ReactNode }) {
     [current, savedMixes],
   );
 
+  const importSavedMix = useCallback((input: ImportMixInput): SavedMix | null => {
+    const name = input.name.trim().slice(0, 48) || 'Shared atmosphere';
+    const description = input.description.trim().slice(0, 140) || 'A shared atmosphere.';
+    const layers: MixLayer[] = [];
+    for (const layer of input.layers) {
+      if (!SOUND_MAP[layer.soundId]) continue;
+      if (layers.some((item) => item.soundId === layer.soundId)) continue;
+      layers.push({
+        soundId: layer.soundId,
+        volume: clamp(layer.volume),
+        muted: Boolean(layer.muted),
+      });
+    }
+    if (layers.length === 0) return null;
+
+    const now = Date.now();
+    const mix: SavedMix = {
+      id: createId('mix'),
+      name,
+      description,
+      layers,
+      accent: [input.accent[0], input.accent[1]],
+      createdAt: now,
+      updatedAt: now,
+    };
+    setSavedMixes((previous) => [mix, ...previous]);
+    return mix;
+  }, []);
+
   const deleteSavedMix = useCallback(
     (id: string) => {
       setSavedMixes((previous) => previous.filter((mix) => mix.id !== id));
@@ -766,6 +798,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     toggleFavorite,
     savedMixes,
     saveCurrentMix,
+    importSavedMix,
     deleteSavedMix,
     current,
     isPlaying,

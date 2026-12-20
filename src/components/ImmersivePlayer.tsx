@@ -53,15 +53,32 @@ export function ImmersivePlayer({ onExit }: { onExit: () => void }) {
 
   useEffect(() => {
     const previousOverflow = document.body.style.overflow;
+    const appRoot = document.getElementById('root');
+    const previouslyFocused =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
     document.body.style.overflow = 'hidden';
+    // The overlay lives in a portal on <body>, so the app behind it can be
+    // made inert for focus, pointer and assistive technology while it is open.
+    if (appRoot) appRoot.inert = true;
     rootRef.current?.focus({ preventScroll: true });
     return () => {
+      if (appRoot) appRoot.inert = false;
       document.body.style.overflow = previousOverflow;
+      if (previouslyFocused && document.contains(previouslyFocused)) {
+        try {
+          previouslyFocused.focus({ preventScroll: true });
+        } catch {
+          // The trigger may no longer be available.
+        }
+      }
     };
   }, []);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
+      // A dialog opened from Immersive (for example the sleep timer) handles
+      // its own keys first. Do not let Escape close both the dialog and the player.
+      if (event.defaultPrevented || document.querySelector('.modal-backdrop')) return;
       if (event.key === 'Escape') {
         event.preventDefault();
         if (document.fullscreenElement) {

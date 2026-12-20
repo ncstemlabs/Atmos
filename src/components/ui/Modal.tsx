@@ -11,11 +11,10 @@ interface ModalProps {
   description?: string;
   onClose: () => void;
   children: ReactNode;
-  footer?: ReactNode;
   size?: 'sm' | 'md' | 'lg';
 }
 
-export function Modal({ title, description, onClose, children, footer, size = 'md' }: ModalProps) {
+export function Modal({ title, description, onClose, children, size = 'md' }: ModalProps) {
   const titleId = useId();
   const descriptionId = useId();
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -117,7 +116,6 @@ export function Modal({ title, description, onClose, children, footer, size = 'm
           </button>
         </header>
         <div className="modal-body">{children}</div>
-        {footer ? <footer className="modal-foot">{footer}</footer> : null}
       </div>
     </div>,
     document.body,

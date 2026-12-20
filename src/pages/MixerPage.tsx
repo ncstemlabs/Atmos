@@ -328,7 +328,7 @@ export function MixerPage() {
                           <button
                             type="button"
                             className="btn btn-secondary btn-xs"
-                            onClick={() => void openSavedMix(mix)}
+                            onClick={() => openSavedMix(mix)}
                             aria-label={`Open ${mix.name} in the Mixer`}
                           >
                             Open

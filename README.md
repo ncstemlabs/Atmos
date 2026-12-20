@@ -2,6 +2,8 @@
 
 **Find your atmosphere.**
 
+Live app: [atmos-psi-one.vercel.app](https://atmos-psi-one.vercel.app)
+
 Atmos is a calm ambient soundscape app. Explore curated atmospheres, layer real recordings into your own mix, and save the ones you love — all in the browser, with no account and no backend.
 
 ## Highlights
@@ -21,7 +23,7 @@ npm run build     # type-check + production build into dist/
 npm run preview   # serve the production build on http://localhost:4173
 ```
 
-Requires Node.js 20 or newer. The app is built with Vite, React, TypeScript and Lucide icons; audio is handled with the Web Audio API.
+Requires Node.js 20.19+ or 22.12+ (the Vite 8 requirement, declared in `package.json`). The app is built with Vite, React, TypeScript and Lucide icons; audio is handled with the Web Audio API.
 
 ## Project layout
 
@@ -73,7 +75,7 @@ Everything is stored in `localStorage` under the `atmos:v1:` namespace and valid
 
 ## Future integration (FocusFlow)
 
-Atmos is fully independent, but it ships a small, typed event bridge in `src/integration/`. A future FocusFlow build can start or pause playback, read state, share saved mixes and set a sleep timer without touching Atmos internals. No integration code or UI is included yet.
+Atmos is fully independent, but it ships a small, typed event bridge in `src/integration/`. A future FocusFlow build can start or pause playback, read state, share saved mixes in both directions and set a sleep timer without touching Atmos internals. No integration code or UI is included yet.
 
 ```js
 // Start a curated soundscape in an open Atmos tab
@@ -84,13 +86,31 @@ window.dispatchEvent(
 // Pause or resume with a focus session
 window.dispatchEvent(new CustomEvent('atmos:command', { detail: { type: 'pause' } }));
 
-// Read the current state or the saved mixes
+// Read the current state, or receive the saved mixes
 window.addEventListener('atmos:state', (event) => console.log(event.detail));
-window.dispatchEvent(new CustomEvent('atmos:command', { detail: { type: 'request-mixes' } }));
 window.addEventListener('atmos:mixes', (event) => console.log(event.detail.mixes));
+window.dispatchEvent(new CustomEvent('atmos:command', { detail: { type: 'request-mixes' } }));
+
+// Save a soundscape configuration shared by another app into My mixes
+window.dispatchEvent(
+  new CustomEvent('atmos:command', {
+    detail: {
+      type: 'import-mix',
+      mix: {
+        name: 'Library Morning',
+        description: 'A quiet place to read.',
+        accent: ['#6d7cf5', '#37b3a5'],
+        layers: [
+          { soundId: 'rain-on-window', volume: 0.5, muted: false },
+          { soundId: 'library-ambience', volume: 0.7, muted: false },
+        ],
+      },
+    },
+  }),
+);
 ```
 
-Commands: `play-preset`, `play-mix`, `pause`, `resume`, `toggle`, `set-sleep-timer`, `request-state`, `request-mixes`. Events: `atmos:state`, `atmos:mixes`. Payloads carry a `bridge` version (`1`). Starting audio from outside still depends on the browser's autoplay rules, so the Atmos tab needs one prior user gesture before its audio context can resume.
+Commands: `play-preset`, `play-mix`, `pause`, `resume`, `toggle`, `set-sleep-timer`, `request-state`, `request-mixes`, `import-mix`. Events: `atmos:state` (start and every playback or session change), `atmos:mixes` (start, every saved-mix change and each `request-mixes`). Payloads carry a `bridge` version (`1`). Incoming shared mixes are validated: unknown sounds are dropped, duplicate layers collapse and values are clamped. Starting audio from outside still depends on the browser's autoplay rules, so the Atmos tab needs one prior user gesture before its audio context can resume.
 
 ## Audio credits and licenses
 

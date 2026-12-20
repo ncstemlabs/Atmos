@@ -651,7 +651,6 @@
   background: color-mix(in srgb, var(--surface-2) 78%, transparent);
 }
 
-.saved-mix.is-open,
 .saved-mix.is-active {
   border-color: color-mix(in srgb, var(--accent) 42%, var(--border));
   background: color-mix(in srgb, var(--accent) 6%, var(--surface));
@@ -749,18 +748,6 @@
 .saved-delete:hover:not(:disabled) {
   background: var(--danger-soft);
   color: var(--danger);
-}
-
-.saved-empty {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 14px 15px;
-  border-radius: 16px;
-  border: 1px dashed var(--border-strong);
-  color: var(--text-3);
-  font-size: 12.5px;
-  line-height: 1.5;
 }
 
 /* Mixer library ----------------------------------------------------------- */

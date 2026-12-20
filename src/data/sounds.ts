@@ -376,6 +376,3 @@ export const SOUND_CATEGORY_MAP: Record<SoundCategoryId, SoundCategoryMeta> = Ob
   SOUND_CATEGORIES.map((category) => [category.id, category]),
 ) as Record<SoundCategoryId, SoundCategoryMeta>;
 
-export function getSound(soundId: string): Sound | undefined {
-  return SOUND_MAP[soundId];
-}

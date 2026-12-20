@@ -1,4 +1,4 @@
-import { DEFAULT_CUSTOM_ACCENT, FEATURED_PRESET } from '../data/presets';
+import { FEATURED_PRESET } from '../data/presets';
 import type { CurrentSession, Preset, SavedMix, ScapeView } from '../types';
 import { cloneLayers } from './utils';
 
@@ -54,19 +54,6 @@ export function draftFromSavedMix(mix: SavedMix): CurrentSession {
     art: 'custom',
     accent: [mix.accent[0], mix.accent[1]],
     layers: cloneLayers(mix.layers),
-  };
-}
-
-export function emptyDraft(accent: [string, string] = DEFAULT_CUSTOM_ACCENT): CurrentSession {
-  return {
-    kind: 'draft',
-    id: null,
-    title: UNTITLED_MIX_TITLE,
-    description: DEFAULT_MIX_DESCRIPTION,
-    category: 'Your Mix',
-    art: 'custom',
-    accent: [accent[0], accent[1]],
-    layers: [],
   };
 }
 
