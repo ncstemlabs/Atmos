@@ -1,0 +1,419 @@
+/* App shell --------------------------------------------------------------- */
+
+.app {
+  position: relative;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+.ambient-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--bg);
+  transition: background-color 0.35s ease;
+}
+
+.aura {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(120px);
+  pointer-events: none;
+  transition: background-color 1.4s ease;
+  will-change: transform;
+}
+
+.aura-a {
+  top: -24vw;
+  left: -14vw;
+  width: 62vw;
+  height: 62vw;
+  min-width: 460px;
+  min-height: 460px;
+  background-color: var(--aura-a);
+  opacity: var(--aura-opacity);
+  animation: aura-drift-a 30s ease-in-out infinite alternate;
+}
+
+.aura-b {
+  top: 18vh;
+  right: -18vw;
+  width: 52vw;
+  height: 52vw;
+  min-width: 400px;
+  min-height: 400px;
+  background-color: var(--aura-b);
+  opacity: calc(var(--aura-opacity) * 0.82);
+  animation: aura-drift-b 36s ease-in-out infinite alternate;
+}
+
+.aura-grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.6'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
+}
+
+.app-main {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  outline: none;
+}
+
+.page-container {
+  width: 100%;
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: clamp(28px, 3.8vw, 46px) clamp(20px, 4vw, 40px) 0;
+}
+
+.page-enter {
+  animation: page-in 0.45s var(--ease-out) both;
+}
+
+.site-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-top: clamp(56px, 7vw, 88px);
+  padding: 24px 0 36px;
+  border-top: 1px solid var(--border);
+  color: var(--text-3);
+  font-size: 12.5px;
+}
+
+.footer-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.footer-sep {
+  margin: 0 3px;
+  opacity: 0.6;
+}
+
+.footer-links {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.footer-link {
+  padding: 6px 10px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-3);
+  font: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+  transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+.footer-link:hover {
+  color: var(--text);
+  background: var(--surface-2);
+}
+
+/* Header ------------------------------------------------------------------ */
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  height: var(--header-h);
+  background: var(--header-bg);
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(22px) saturate(1.5);
+  -webkit-backdrop-filter: blur(22px) saturate(1.5);
+  transition: background-color 0.35s ease, border-color 0.35s ease;
+}
+
+.header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 22px;
+  width: 100%;
+  max-width: 1320px;
+  height: 100%;
+  margin: 0 auto;
+  padding: 0 clamp(18px, 4vw, 40px);
+}
+
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex: 0 0 auto;
+  border-radius: 12px;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.wordmark-text {
+  font-family: var(--font-display);
+  font-size: 21px;
+  font-weight: 620;
+  letter-spacing: -0.035em;
+  line-height: 1;
+}
+
+.desktop-nav {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border-radius: var(--radius-full);
+  background: var(--nav-bg);
+  border: 1px solid var(--border);
+}
+
+.nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 16px;
+  border-radius: var(--radius-full);
+  color: var(--text-2);
+  font-size: 13.5px;
+  font-weight: 550;
+  letter-spacing: -0.005em;
+  line-height: 1.2;
+  text-decoration: none;
+  transition: color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.nav-link:hover {
+  color: var(--text);
+}
+
+.nav-link.is-active {
+  color: var(--text);
+  background: var(--nav-active);
+  box-shadow: var(--shadow-sm);
+}
+
+.nav-link svg {
+  opacity: 0.82;
+}
+
+.nav-link.is-active svg {
+  opacity: 1;
+}
+
+.nav-live {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
+  animation: pulse-dot 2.2s ease-in-out infinite;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: 0 0 auto;
+}
+
+.header-icon-btn {
+  width: 40px;
+  height: 40px;
+}
+
+/* Mobile bottom navigation ------------------------------------------------ */
+
+.bottom-nav {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .desktop-nav {
+    display: none;
+  }
+
+  .wordmark-text {
+    font-size: 20px;
+  }
+
+  .app-main {
+    padding-bottom: 94px;
+  }
+
+  .bottom-nav {
+    position: fixed;
+    left: 50%;
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    width: min(calc(100vw - 24px), 380px);
+    padding: 6px;
+    border-radius: 26px;
+    background: color-mix(in srgb, var(--surface) 88%, transparent);
+    border: 1px solid var(--border-strong);
+    box-shadow: var(--shadow-lg);
+    backdrop-filter: blur(24px) saturate(1.6);
+    -webkit-backdrop-filter: blur(24px) saturate(1.6);
+    transform: translateX(-50%);
+    animation: nav-rise 0.55s var(--ease-out) both;
+  }
+
+  .bottom-nav-link {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 8px 6px 7px;
+    border-radius: 20px;
+    color: var(--text-3);
+    font-size: 11px;
+    font-weight: 570;
+    letter-spacing: 0.01em;
+    line-height: 1.2;
+    text-decoration: none;
+    transition: color 0.2s ease, background-color 0.2s ease;
+  }
+
+  .bottom-nav-link.is-active {
+    color: var(--text);
+    background: var(--nav-active);
+  }
+
+  .bottom-nav-icon {
+    position: relative;
+    display: inline-flex;
+  }
+
+  .bottom-nav-live {
+    position: absolute;
+    top: -1px;
+    right: -6px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 2px var(--surface);
+  }
+
+  .site-footer {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    margin-top: 52px;
+    padding-bottom: 20px;
+  }
+}
+
+@media (max-width: 380px) {
+  .header-inner {
+    gap: 12px;
+  }
+
+  .wordmark {
+    gap: 8px;
+  }
+}
+
+/* Page headings ----------------------------------------------------------- */
+
+.page-head {
+  max-width: 800px;
+  margin-bottom: clamp(24px, 3vw, 34px);
+}
+
+.page-head .eyebrow {
+  margin-bottom: 12px;
+}
+
+.page-head h1 {
+  margin: 0 0 14px;
+  font-size: clamp(2.4rem, 5.2vw, 4.25rem);
+  font-weight: 630;
+  line-height: 1.02;
+  letter-spacing: -0.048em;
+  color: var(--text);
+  text-wrap: balance;
+}
+
+.title-dot {
+  color: var(--accent);
+}
+
+.page-lede {
+  max-width: 62ch;
+  color: var(--text-2);
+  font-size: clamp(1rem, 1.35vw, 1.115rem);
+  line-height: 1.55;
+  letter-spacing: -0.01em;
+}
+
+/* Keyframes --------------------------------------------------------------- */
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes nav-rise {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 16px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+@keyframes aura-drift-a {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(7vw, 5vh, 0) scale(1.08);
+  }
+}
+
+@keyframes aura-drift-b {
+  from {
+    transform: translate3d(0, 0, 0) scale(1.04);
+  }
+  to {
+    transform: translate3d(-6vw, -6vh, 0) scale(0.96);
+  }
+}
+
+@keyframes pulse-dot {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aura {
+    animation: none !important;
+  }
+}

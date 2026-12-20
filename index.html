@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Atmos — Find your atmosphere.</title>
+    <meta
+      name="description"
+      content="Atmos is a calm ambient soundscape app. Discover curated atmospheres, layer real recordings in the Mixer, and save your own mixes."
+    />
+    <meta name="theme-color" content="#0a0a0d" />
+    <meta property="og:title" content="Atmos — Find your atmosphere." />
+    <meta
+      property="og:description"
+      content="Curated ambient soundscapes and a beautiful mixer for rest, focus and everything between."
+    />
+    <meta property="og:type" content="website" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script>
+      (function () {
+        try {
+          var pref = localStorage.getItem('atmos:v1:theme');
+          var dark =
+            pref === 'dark' ||
+            ((!pref || pref === 'system') &&
+              window.matchMedia('(prefers-color-scheme: dark)').matches);
+          document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+          document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', dark ? '#0a0a0d' : '#f4f2ed');
+        } catch (e) {
+          document.documentElement.dataset.theme = 'dark';
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
