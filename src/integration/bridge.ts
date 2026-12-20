@@ -1,6 +1,6 @@
-import { CUSTOM_PALETTES } from '../data/presets';
-import { SOUND_MAP } from '../data/sounds';
-import { clamp, isHexColor } from '../lib/utils';
+import { DEFAULT_CUSTOM_ACCENT } from '../data/presets';
+import { normalizeLayers } from '../lib/soundscapes';
+import { cloneLayers, isHexColor } from '../lib/utils';
 import type { CurrentSession, MixLayer, SavedMix, SleepTimerState } from '../types';
 
 /**
@@ -85,7 +85,6 @@ export interface AtmosBridgeState {
 
 const SIMPLE_COMMANDS = new Set(['resume', 'pause', 'toggle', 'request-state', 'request-mixes']);
 const MAX_SHARED_LAYERS = 16;
-const FALLBACK_ACCENT: [string, string] = CUSTOM_PALETTES[0]?.colors ?? ['#6d7cf5', '#37b3a5'];
 
 export function isAtmosCommand(value: unknown): value is AtmosCommand {
   if (!value || typeof value !== 'object') return false;
@@ -116,10 +115,6 @@ export function isAtmosCommand(value: unknown): value is AtmosCommand {
   }
 }
 
-function cloneLayers(layers: MixLayer[]): MixLayer[] {
-  return layers.map((layer) => ({ ...layer }));
-}
-
 /**
  * Validates a soundscape configuration that arrives from another app.
  * Unknown sounds are dropped, duplicate layers collapse, and values are
@@ -140,26 +135,14 @@ export function sanitizeSharedMix(value: unknown): AtmosNormalizedMix | null {
   const name = candidate.name.trim().slice(0, 48);
   if (!name) return null;
 
-  const layers: MixLayer[] = [];
-  for (const raw of candidate.layers) {
-    if (layers.length >= MAX_SHARED_LAYERS) break;
-    if (!raw || typeof raw !== 'object') continue;
-    const item = raw as Record<string, unknown>;
-    if (typeof item.soundId !== 'string' || !SOUND_MAP[item.soundId]) continue;
-    if (layers.some((layer) => layer.soundId === item.soundId)) continue;
-    layers.push({
-      soundId: item.soundId,
-      volume: typeof item.volume === 'number' ? clamp(item.volume) : 0.6,
-      muted: Boolean(item.muted),
-    });
-  }
+  const layers = normalizeLayers(candidate.layers, MAX_SHARED_LAYERS);
   if (layers.length === 0) return null;
 
   const rawAccent = candidate.accent;
   const accent: [string, string] =
     Array.isArray(rawAccent) && isHexColor(rawAccent[0]) && isHexColor(rawAccent[1])
       ? [rawAccent[0], rawAccent[1]]
-      : [FALLBACK_ACCENT[0], FALLBACK_ACCENT[1]];
+      : [DEFAULT_CUSTOM_ACCENT[0], DEFAULT_CUSTOM_ACCENT[1]];
   const description =
     typeof candidate.description === 'string' ? candidate.description.trim().slice(0, 140) : '';
 
@@ -197,8 +180,3 @@ export function buildStateSnapshot(state: AtmosBridgeState): AtmosStateSnapshot 
   };
 }
 
-/** Helper for a future companion app (for example FocusFlow) running on the same page. */
-export function dispatchAtmosCommand(command: AtmosCommand): void {
-  if (typeof window === 'undefined') return;
-  window.dispatchEvent(new CustomEvent<AtmosCommand>(ATMOS_COMMAND_EVENT, { detail: command }));
-}

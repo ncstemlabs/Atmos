@@ -21,6 +21,7 @@ export function formatCountdown(ms: number): string {
 }
 
 export function formatMinutesLabel(minutes: number): string {
+  if (minutes === 1) return '1 minute';
   if (minutes === 60) return '1 hour';
   if (minutes === 90) return '90 minutes';
   return `${minutes} minutes`;

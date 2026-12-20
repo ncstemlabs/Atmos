@@ -11,7 +11,6 @@ import { AtmosAudioEngine } from '../audio/engine';
 import { PRESETS } from '../data/presets';
 import { SOUND_MAP } from '../data/sounds';
 import {
-  clearAtmosStorage,
   loadFavorites,
   loadPreferences,
   loadSavedMixes,
@@ -28,6 +27,8 @@ import {
   defaultSession,
   draftFromPreset,
   draftFromSavedMix,
+  normalizeLayers,
+  reconcileSession,
   sessionFromPreset,
   sessionFromSavedMix,
 } from '../lib/soundscapes';
@@ -210,7 +211,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
   // ---------------------------------------------------------------------------
   const [favorites, setFavorites] = useState<string[]>(() => loadFavorites());
   const [savedMixes, setSavedMixes] = useState<SavedMix[]>(() => loadSavedMixes());
-  const [current, setCurrent] = useState<CurrentSession>(() => loadSession() ?? defaultSession());
+  const [current, setCurrent] = useState<CurrentSession>(() =>
+    reconcileSession(loadSession() ?? defaultSession(), savedMixes),
+  );
 
   useEffect(() => {
     saveFavorites(favorites);
@@ -372,11 +375,18 @@ export function AppProvider({ children }: { children: ReactNode }) {
     [engine, setIsPlaying],
   );
 
+  const stopPlayback = useCallback(
+    (fade = 0.25) => {
+      if (!isPlayingRef.current) return;
+      engine.pause(fade);
+      setIsPlaying(false);
+    },
+    [engine, setIsPlaying],
+  );
+
   const pause = useCallback(() => {
-    if (!isPlayingRef.current) return;
-    engine.pause(0.45);
-    setIsPlaying(false);
-  }, [engine, setIsPlaying]);
+    stopPlayback(0.45);
+  }, [stopPlayback]);
 
   const togglePlay = useCallback(async () => {
     if (isPlayingRef.current) {
@@ -435,30 +445,24 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const loadPresetIntoMixer = useCallback(
     (preset: Preset) => {
-      if (isPlayingRef.current) {
-        engine.pause(0.25);
-        setIsPlaying(false);
-      }
+      stopPlayback();
       setCurrent(draftFromPreset(preset));
       setHasPlayed(false);
       navigate('mixer');
       pushToast(`${preset.title} is ready in the Mixer.`);
     },
-    [engine, navigate, pushToast, setIsPlaying],
+    [navigate, pushToast, stopPlayback],
   );
 
   const copyMixToMixer = useCallback(
     (mix: SavedMix) => {
-      if (isPlayingRef.current) {
-        engine.pause(0.25);
-        setIsPlaying(false);
-      }
+      stopPlayback();
       setCurrent(draftFromSavedMix(mix));
       setHasPlayed(false);
       navigate('mixer');
       pushToast(`${mix.name} copied to the Mixer.`);
     },
-    [engine, navigate, pushToast, setIsPlaying],
+    [navigate, pushToast, stopPlayback],
   );
 
   const nextSoundscape = useCallback(
@@ -505,14 +509,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
         layers: previous.layers.filter((layer) => layer.soundId !== soundId),
       }));
       if (remainingCount === 0) {
-        if (isPlayingRef.current) {
-          engine.pause(0.3);
-          setIsPlaying(false);
-        }
+        stopPlayback(0.3);
         setHasPlayed(false);
       }
     },
-    [current.layers, engine, setIsPlaying],
+    [current.layers, stopPlayback],
   );
 
   const setLayerVolume = useCallback((soundId: string, volume: number) => {
@@ -541,10 +542,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }
     const previousLayers = cloneLayers(current.layers);
     const snapshot = current;
-    if (isPlayingRef.current) {
-      engine.pause(0.25);
-      setIsPlaying(false);
-    }
+    stopPlayback();
     setCurrent((previous) => ({ ...previous, layers: [] }));
     setHasPlayed(false);
     pushToast('Mixer cleared.', {
@@ -565,7 +563,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         },
       },
     });
-  }, [current, engine, pushToast, setIsPlaying]);
+  }, [current, pushToast, stopPlayback]);
 
   const retryLayer = useCallback(
     (soundId: string) => {
@@ -628,19 +626,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
   );
 
   const importSavedMix = useCallback((input: ImportMixInput): SavedMix | null => {
-    const name = input.name.trim().slice(0, 48) || 'Shared atmosphere';
+    const name = input.name.trim().slice(0, 48);
     const description = input.description.trim().slice(0, 140) || 'A shared atmosphere.';
-    const layers: MixLayer[] = [];
-    for (const layer of input.layers) {
-      if (!SOUND_MAP[layer.soundId]) continue;
-      if (layers.some((item) => item.soundId === layer.soundId)) continue;
-      layers.push({
-        soundId: layer.soundId,
-        volume: clamp(layer.volume),
-        muted: Boolean(layer.muted),
-      });
-    }
-    if (layers.length === 0) return null;
+    const layers = normalizeLayers(input.layers);
+    if (!name || layers.length === 0) return null;
 
     const now = Date.now();
     const mix: SavedMix = {
@@ -837,4 +826,3 @@ export function useApp(): AppContextValue {
   return value;
 }
 
-export { clearAtmosStorage };

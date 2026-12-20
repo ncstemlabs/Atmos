@@ -528,16 +528,6 @@
   line-height: 1.55;
 }
 
-.modal-foot {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 8px;
-  flex: 0 0 auto;
-  padding: 14px 24px 20px;
-  border-top: 1px solid var(--border);
-  background: color-mix(in srgb, var(--surface-2) 45%, var(--surface));
-}
 
 /* Toasts ------------------------------------------------------------------ */
 

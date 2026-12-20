@@ -1,16 +1,11 @@
-import { PRESET_MAP } from '../data/presets';
-import { SOUND_MAP } from '../data/sounds';
-import type {
-  CurrentSession,
-  MixLayer,
-  SavedMix,
-  ThemePreference,
-} from '../types';
+import { DEFAULT_CUSTOM_ACCENT, PRESET_MAP } from '../data/presets';
+import type { CurrentSession, SavedMix, ThemePreference } from '../types';
+import { normalizeLayers } from './soundscapes';
 import { clamp, isHexColor } from './utils';
 
 const PREFIX = 'atmos:v1:';
 
-export const STORAGE_KEYS = {
+const STORAGE_KEYS = {
   theme: `${PREFIX}theme`,
   preferences: `${PREFIX}preferences`,
   favorites: `${PREFIX}favorites`,
@@ -24,7 +19,7 @@ export interface StoredPreferences {
   fadesEnabled: boolean;
 }
 
-export const DEFAULT_PREFERENCES: StoredPreferences = {
+const DEFAULT_PREFERENCES: StoredPreferences = {
   masterVolume: 0.8,
   masterMuted: false,
   fadesEnabled: true,
@@ -38,7 +33,7 @@ function storageAvailable(): boolean {
   }
 }
 
-export function readString(key: string): string | null {
+function readString(key: string): string | null {
   if (!storageAvailable()) return null;
   try {
     return window.localStorage.getItem(key);
@@ -47,7 +42,7 @@ export function readString(key: string): string | null {
   }
 }
 
-export function writeString(key: string, value: string): void {
+function writeString(key: string, value: string): void {
   if (!storageAvailable()) return;
   try {
     window.localStorage.setItem(key, value);
@@ -56,7 +51,7 @@ export function writeString(key: string, value: string): void {
   }
 }
 
-export function readJSON(key: string): unknown {
+function readJSON(key: string): unknown {
   const raw = readString(key);
   if (raw == null) return null;
   try {
@@ -66,7 +61,7 @@ export function readJSON(key: string): unknown {
   }
 }
 
-export function writeJSON(key: string, value: unknown): void {
+function writeJSON(key: string, value: unknown): void {
   writeString(key, JSON.stringify(value));
 }
 
@@ -95,21 +90,6 @@ function isAccentPair(value: unknown): value is [string, string] {
     isHexColor(value[0]) &&
     isHexColor(value[1])
   );
-}
-
-export function normalizeLayers(raw: unknown): MixLayer[] {
-  if (!Array.isArray(raw)) return [];
-  const seen = new Set<string>();
-  const layers: MixLayer[] = [];
-  for (const item of raw) {
-    if (!isRecord(item)) continue;
-    const soundId = item.soundId;
-    if (typeof soundId !== 'string' || !SOUND_MAP[soundId] || seen.has(soundId)) continue;
-    seen.add(soundId);
-    const volume = typeof item.volume === 'number' && Number.isFinite(item.volume) ? clamp(item.volume) : 0.6;
-    layers.push({ soundId, volume, muted: Boolean(item.muted) });
-  }
-  return layers;
 }
 
 export function loadThemePreference(): ThemePreference {
@@ -181,7 +161,9 @@ export function normalizeSavedMixes(raw: unknown): SavedMix[] {
       description:
         typeof item.description === 'string' ? item.description.trim().slice(0, 140) : '',
       layers,
-      accent: isAccentPair(item.accent) ? [item.accent[0], item.accent[1]] : ['#6d7cf5', '#37b3a5'],
+      accent: isAccentPair(item.accent)
+        ? [item.accent[0], item.accent[1]]
+        : [DEFAULT_CUSTOM_ACCENT[0], DEFAULT_CUSTOM_ACCENT[1]],
       createdAt,
       updatedAt,
     });
@@ -208,7 +190,7 @@ export function normalizeSession(raw: unknown): CurrentSession | null {
   const layers = normalizeLayers(raw.layers);
   const accent: [string, string] = isAccentPair(raw.accent)
     ? [raw.accent[0], raw.accent[1]]
-    : ['#6d7cf5', '#37b3a5'];
+    : [DEFAULT_CUSTOM_ACCENT[0], DEFAULT_CUSTOM_ACCENT[1]];
   const preset = kind === 'preset' && id ? PRESET_MAP[id] : undefined;
   const knownArt =
     typeof raw.art === 'string' &&

@@ -1,9 +1,42 @@
 import { FEATURED_PRESET } from '../data/presets';
-import type { CurrentSession, Preset, SavedMix, ScapeView } from '../types';
-import { cloneLayers } from './utils';
+import { SOUND_MAP } from '../data/sounds';
+import type { CurrentSession, MixLayer, Preset, SavedMix, ScapeView } from '../types';
+import { clamp, cloneLayers } from './utils';
 
 export const DEFAULT_MIX_DESCRIPTION = 'A custom atmosphere, shaped by you.';
 export const UNTITLED_MIX_TITLE = 'Untitled atmosphere';
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+/**
+ * Validates a list of layers: unknown sounds are dropped, duplicate layers
+ * collapse, volumes are clamped, and an optional limit caps the layer count.
+ */
+export function normalizeLayers(raw: unknown, limit = Number.POSITIVE_INFINITY): MixLayer[] {
+  if (!Array.isArray(raw)) return [];
+  const seen = new Set<string>();
+  const layers: MixLayer[] = [];
+  for (const item of raw) {
+    if (layers.length >= limit) break;
+    if (!isRecord(item)) continue;
+    const soundId = item.soundId;
+    if (typeof soundId !== 'string' || !SOUND_MAP[soundId] || seen.has(soundId)) continue;
+    seen.add(soundId);
+    const volume =
+      typeof item.volume === 'number' && Number.isFinite(item.volume) ? clamp(item.volume) : 0.6;
+    layers.push({ soundId, volume, muted: Boolean(item.muted) });
+  }
+  return layers;
+}
+
+/** A stored session that points at a deleted saved mix becomes an unsaved draft. */
+export function reconcileSession(session: CurrentSession, savedMixes: SavedMix[]): CurrentSession {
+  if (session.kind !== 'custom' || !session.id) return session;
+  if (savedMixes.some((mix) => mix.id === session.id)) return session;
+  return { ...session, kind: 'draft', id: null };
+}
 
 export function sessionFromPreset(preset: Preset): CurrentSession {
   return {

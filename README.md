@@ -2,7 +2,7 @@
 
 **Find your atmosphere.**
 
-Live app: [atmos-psi-one.vercel.app](https://atmos-psi-one.vercel.app)
+Live app: [atmos-qualitysound.vercel.app](https://atmos-qualitysound.vercel.app) (also served at [atmos-psi-one.vercel.app](https://atmos-psi-one.vercel.app))
 
 Atmos is a calm ambient soundscape app. Explore curated atmospheres, layer real recordings into your own mix, and save the ones you love — all in the browser, with no account and no backend.
 
